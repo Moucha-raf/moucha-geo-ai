@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12334a">
+<meta name="description" content="MOUCHA GEO AI — outils de calcul topographique">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+
+<title>MOUCHA GEO AI — Calculs topographiques</title>
+<style>
+:root{--navy:#12334a;--blue:#176b87;--bg:#f3f6f8;--card:#fff;--ink:#172b3a;--muted:#607482;--line:#dce5ea;--green:#18794e;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102d42,#176b87);color:#fff;padding:22px 18px}
+.wrap{max-width:1050px;margin:auto}header h1{margin:0;font-size:25px;letter-spacing:.5px}header p{margin:5px 0 0;color:#d6e8ef}
+main{padding:18px;max-width:1050px;margin:auto}.notice{background:#e9f4f8;border:1px solid #c8e1eb;border-radius:12px;padding:12px 14px;margin-bottom:16px;color:#23495b}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 14px;white-space:nowrap;cursor:pointer;font-weight:600}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #18364a0a}
+h2{font-size:19px;margin:0 0 5px} .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px;color:#355064}.field input,.field select{width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button.primary,button.secondary{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#eaf0f3;color:#294454}
+.result{margin-top:15px;padding:14px;background:#f0f7f4;border:1px solid #c9e6d7;border-radius:12px;display:none}.result.show{display:block}.result h3{margin:0 0 8px;font-size:15px;color:var(--green)}.value{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #d4e3da}.value:last-child{border:0}.value strong{text-align:right;overflow-wrap:anywhere}
+.error{color:var(--red);font-weight:600;margin-top:10px}.help{font-size:13px;color:var(--muted);margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}header h1{font-size:21px}.card{padding:15px}main{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Calculs topographiques • Version 0.1 — prototype de travail</p></div></header>
+<main>
+<div class="notice"><strong>Bienvenue.</strong> Cette première version fonctionne dans le navigateur, sur Android et ordinateur. Elle effectue des calculs déterministes : l'IA sera ajoutée dans une prochaine étape.</div>
+<nav class="tabs" aria-label="Modules">
+<button class="tab active" data-tab="rayonnement">Rayonnement</button>
+<button class="tab" data-tab="distance">Distance & gisement</button>
+<button class="tab" data-tab="surface">Superficie</button>
+<button class="tab" data-tab="points">Tableau de points</button>
+</nav>
+
+<section id="rayonnement" class="panel active">
+<div class="card">
+<h2>Calcul d'un point rayonné</h2><p class="sub">À partir d'un point connu, d'un gisement et d'une distance horizontale.</p>
+<div class="grid">
+<div class="field"><label for="rx">X du point de station (m)</label><input id="rx" type="number" step="any" placeholder="ex. 500.000"></div>
+<div class="field"><label for="ry">Y du point de station (m)</label><input id="ry" type="number" step="any" placeholder="ex. 1000.000"></div>
+<div class="field"><label for="rg">Gisement (degrés décimaux)</label><input id="rg" type="number" step="any" placeholder="ex. 45.000"></div>
+<div class="field"><label for="rd">Distance horizontale (m)</label><input id="rd" type="number" min="0" step="any" placeholder="ex. 100.000"></div>
+</div>
+<div class="actions"><button class="primary" onclick="rayonnement()">Calculer les coordonnées</button><button class="secondary" onclick="clearResult('rres')">Effacer résultat</button></div>
+<div id="rres" class="result" aria-live="polite"></div>
+<p class="help">Convention utilisée : X = Est, Y = Nord ; gisement mesuré dans le sens horaire depuis le Nord. ΔX = D × sin(G) et ΔY = D × cos(G).</p>
+</div>
+</section>
+
+<section id="distance" class="panel">
+<div class="card">
+<h2>Distance et gisement entre deux points</h2><p class="sub">Saisis les coordonnées de deux points dans le même système de référence.</p>
+<div class="grid">
+<div class="field"><label for="x1">X du point A (m)</label><input id="x1" type="number" step="any"></div>
+<div class="field"><label for="y1">Y du point A (m)</label><input id="y1" type="number" step="any"></div>
+<div class="field"><label for="x2">X du point B (m)</label><input id="x2" type="number" step="any"></div>
+<div class="field"><label for="y2">Y du point B (m)</label><input id="y2" type="number" step="any"></div>
+</div>
+<div class="actions"><button class="primary" onclick="distanceGisement()">Calculer</button><button class="secondary" onclick="clearResult('dres')">Effacer résultat</button></div>
+<div id="dres" class="result" aria-live="polite"></div>
+<p class="help">Le gisement A→B est ramené entre 0° et 360°. La distance calculée est une distance plane horizontale.</p>
+</div>
+</section>
+
+<section id="surface" class="panel">
+<div class="card">
+<h2>Superficie d'un polygone</h2><p class="sub">Entre les sommets dans l'ordre du contour (horaire ou antihoraire). Le premier point n'a pas besoin d'être répété à la fin.</p>
+<div class="field"><label for="coords">Coordonnées X,Y — une paire par ligne, séparées par une virgule ou un espace</label>
+<textarea id="coords" rows="7" style="width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:14px ui-monospace,monospace" placeholder="500, 1000&#10;600, 1000&#10;600, 1050&#10;500, 1050"></textarea></div>
+<div class="actions"><button class="primary" onclick="surface()">Calculer la superficie</button><button class="secondary" onclick="clearResult('sres')">Effacer résultat</button></div>
+<div id="sres" class="result" aria-live="polite"></div>
+<p class="help">Méthode : formule de Gauss (ou formule du « lacet »). Le résultat est une superficie plane dans l'unité au carré des coordonnées, généralement m² si les coordonnées sont en mètres.</p>
+</div>
+</section>
+
+<section id="points" class="panel">
+<div class="card">
+<h2>Tableau de points et export CSV</h2><p class="sub">Colle ou saisis les points au format : Nom, X, Y, Z. Utilise le point comme séparateur décimal.</p>
+<div class="field"><label for="pointdata">Données des points</label><textarea id="pointdata" rows="7" style="width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:14px ui-monospace,monospace" placeholder="P1,500.000,1000.000,125.400&#10;P2,600.000,1000.000,126.100"></textarea></div>
+<div class="actions"><button class="primary" onclick="previewPoints()">Afficher le tableau</button><button class="secondary" onclick="exportCSV()">Exporter CSV</button></div>
+<div id="ptable"></div><div id="pres" class="result"></div>
+</div>
+</section>
+</main>
+<footer>MOUCHA GEO AI • Prototype local — vérifie toujours les résultats et les unités avant une utilisation professionnelle.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value.trim();if(v==="")throw Error("Remplis tous les champs requis.");const n=Number(v);if(!Number.isFinite(n))throw Error("Une valeur numérique est invalide.");return n};
+const fmt=n=>Number(n).toFixed(4);
+function show(id,title,rows){const el=$(id);el.innerHTML='<h3>'+title+'</h3>'+rows.map(([a,b])=>'<div class="value"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');el.classList.add('show')}
+function clearResult(id){$(id).classList.remove('show');$(id).innerHTML=''}
+function error(id,e){const el=$(id);el.innerHTML='<div class="error">'+e.message+'</div>';el.classList.add('show')}
+function norm(a){return ((a%360)+360)%360}
+function rayonnement(){try{const x=num('rx'),y=num('ry'),g=num('rg'),d=num('rd');if(d<0)throw Error("La distance ne peut pas être négative.");const r=g*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r),xx=x+dx,yy=y+dy;show('rres','Résultat du point rayonné',[['ΔX',fmt(dx)+' m'],['ΔY',fmt(dy)+' m'],['X du nouveau point',fmt(xx)+' m'],['Y du nouveau point',fmt(yy)+' m']])}catch(e){error('rres',e)}}
+function distanceGisement(){try{const x1=num('x1'),y1=num('y1'),x2=num('x2'),y2=num('y2'),dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d===0)throw Error("Les deux points sont confondus : gisement indéterminé.");const g=norm(Math.atan2(dx,dy)*180/Math.PI);show('dres','Résultat A → B',[['ΔX',fmt(dx)+' m'],['ΔY',fmt(dy)+' m'],['Distance',fmt(d)+' m'],['Gisement',fmt(g)+'°']])}catch(e){error('dres',e)}}
+function parseLines(text){return text.trim().split(/\n+/).map((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<2)throw Error('Ligne '+(i+1)+' : indique X et Y.');const x=Number(p[0]),y=Number(p[1]);if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('Ligne '+(i+1)+' : coordonnées invalides.');return [x,y]})}
+function surface(){try{const pts=parseLines($('coords').value);if(pts.length<3)throw Error("Il faut au moins trois sommets.");let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a[0]*b[1]-b[0]*a[1]}const area=Math.abs(s)/2;show('sres','Résultat de la superficie',[['Nombre de sommets',String(pts.length)],['Superficie',fmt(area)+' m²'],['Superficie en hectares',fmt(area/10000)+' ha'],['Périmètre',fmt(pts.reduce((p,a,i)=>p+Math.hypot(pts[(i+1)%pts.length][0]-a[0],pts[(i+1)%pts.length][1]-a[1],0),0))+' m']])}catch(e){error('sres',e)}}
+function getPoints(){return $('pointdata').value.trim().split(/\n+/).filter(Boolean).map((line,i)=>{const p=line.trim().split(/[;,\s]+/);if(p.length<3)throw Error('Ligne '+(i+1)+' : format attendu Nom, X, Y, Z.');const [name,x,y,z='']=p;const vals=[x,y,z].map(v=>v===''?null:Number(v));if(vals.slice(0,2).some(v=>!Number.isFinite(v))||(z!==''&&!Number.isFinite(vals[2])))throw Error('Ligne '+(i+1)+' : coordonnées invalides.');return {name,x:vals[0],y:vals[1],z:vals[2]}})}
+function previewPoints(){try{const ps=getPoints();$('ptable').innerHTML='<table><thead><tr><th>Point</th><th>X (m)</th><th>Y (m)</th><th>Z (m)</th></tr></thead><tbody>'+ps.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${p.z===null?'—':fmt(p.z)}</td></tr>`).join('')+'</tbody></table>';show('pres','Contrôle du tableau',[['Nombre de points',String(ps.length)],['Statut','Données chargées']])}catch(e){error('pres',e)}}
+function exportCSV(){try{const ps=getPoints();const csv='Point;X;Y;Z\n'+ps.map(p=>[p.name,p.x,p.y,p.z??''].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_points.csv';a.click();URL.revokeObjectURL(a.href)}catch(e){error('pres',e)}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body></html>
