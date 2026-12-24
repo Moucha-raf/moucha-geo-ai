@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#12334a">
 <meta name="description" content="MOUCHA GEO AI — outils de calcul topographique">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
 
 <title>MOUCHA GEO AI — Calculs topographiques</title>
 <style>
@@ -28,7 +28,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Calculs topographiques • Version 0.1 — prototype de travail</p></div></header>
+<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Calculs topographiques • Version 0.3 — calculs topographiques</p></div></header>
 <main>
 <div class="notice"><strong>Bienvenue.</strong> Cette première version fonctionne dans le navigateur, sur Android et ordinateur. Elle effectue des calculs déterministes : l'IA sera ajoutée dans une prochaine étape.</div>
 <nav class="tabs" aria-label="Modules">
@@ -36,6 +36,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <button class="tab" data-tab="distance">Distance & gisement</button>
 <button class="tab" data-tab="surface">Superficie</button>
 <button class="tab" data-tab="points">Tableau de points</button>
+<button class="tab" data-tab="cheminement">Cheminement</button>
 </nav>
 
 <section id="rayonnement" class="panel active">
@@ -87,6 +88,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div id="ptable"></div><div id="pres" class="result"></div>
 </div>
 </section>
+
+<section id="cheminement" class="panel">
+<div class="card">
+<h2>Calcul d'un cheminement par gisements et distances</h2>
+<p class="sub">Saisis les coordonnées du point de départ, puis une distance horizontale et un gisement pour chaque tronçon.</p>
+<div class="grid">
+<div class="field"><label for="cx">X du point de départ (m)</label><input id="cx" type="number" step="any" placeholder="500.000"></div>
+<div class="field"><label for="cy">Y du point de départ (m)</label><input id="cy" type="number" step="any" placeholder="1000.000"></div>
+</div>
+<div class="field" style="margin-top:12px"><label for="cheminData">Tronçons — Nom du point, distance (m), gisement (° décimaux), une ligne par tronçon</label>
+<textarea id="cheminData" rows="7" style="width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:14px ui-monospace,monospace" placeholder="P1,100,45
+P2,80,120
+P3,65,230"></textarea></div>
+<div class="actions"><button class="primary" onclick="calculCheminement()">Calculer le cheminement</button><button class="secondary" onclick="clearCheminement()">Effacer</button></div>
+<div id="cresult"></div>
+<p class="help">Convention : X = Est, Y = Nord ; gisement compté dans le sens horaire depuis le Nord. ΔX = D × sin(G), ΔY = D × cos(G). Ce module calcule les coordonnées successives sans compensation d'erreurs de fermeture.</p>
+</div>
+</section>
+
 </main>
 <footer>MOUCHA GEO AI • Prototype local — vérifie toujours les résultats et les unités avant une utilisation professionnelle.</footer>
 <script>
@@ -104,7 +124,31 @@ function surface(){try{const pts=parseLines($('coords').value);if(pts.length<3)t
 function getPoints(){return $('pointdata').value.trim().split(/\n+/).filter(Boolean).map((line,i)=>{const p=line.trim().split(/[;,\s]+/);if(p.length<3)throw Error('Ligne '+(i+1)+' : format attendu Nom, X, Y, Z.');const [name,x,y,z='']=p;const vals=[x,y,z].map(v=>v===''?null:Number(v));if(vals.slice(0,2).some(v=>!Number.isFinite(v))||(z!==''&&!Number.isFinite(vals[2])))throw Error('Ligne '+(i+1)+' : coordonnées invalides.');return {name,x:vals[0],y:vals[1],z:vals[2]}})}
 function previewPoints(){try{const ps=getPoints();$('ptable').innerHTML='<table><thead><tr><th>Point</th><th>X (m)</th><th>Y (m)</th><th>Z (m)</th></tr></thead><tbody>'+ps.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${p.z===null?'—':fmt(p.z)}</td></tr>`).join('')+'</tbody></table>';show('pres','Contrôle du tableau',[['Nombre de points',String(ps.length)],['Statut','Données chargées']])}catch(e){error('pres',e)}}
 function exportCSV(){try{const ps=getPoints();const csv='Point;X;Y;Z\n'+ps.map(p=>[p.name,p.x,p.y,p.z??''].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_points.csv';a.click();URL.revokeObjectURL(a.href)}catch(e){error('pres',e)}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+
+function clearCheminement(){$('cresult').innerHTML='';$('cheminData').value=''}
+function calculCheminement(){try{
+ const x0=num('cx'),y0=num('cy'),raw=$('cheminData').value.trim();
+ if(!raw)throw Error('Saisis au moins un tronçon.');
+ let x=x0,y=y0;const rows=[];
+ raw.split(/\n+/).forEach((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<3)throw Error('Ligne '+(i+1)+' : indique Nom, distance et gisement.');const name=p[0],d=Number(p[1]),g=Number(p[2]);if(!Number.isFinite(d)||d<0||!Number.isFinite(g))throw Error('Ligne '+(i+1)+' : distance ou gisement invalide.');const r=norm(g)*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r);x+=dx;y+=dy;rows.push({name,d,g:norm(g),dx,dy,x,y});});
+ $('cresult').innerHTML='<div class="result show"><h3>Coordonnées successives</h3><div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>Distance</th><th>Gisement</th><th>ΔX</th><th>ΔY</th><th>X</th><th>Y</th></tr></thead><tbody>'+rows.map(q=>`<tr><td>${q.name}</td><td>${fmt(q.d)}</td><td>${fmt(q.g)}°</td><td>${fmt(q.dx)}</td><td>${fmt(q.dy)}</td><td>${fmt(q.x)}</td><td>${fmt(q.y)}</td></tr>`).join('')+'</tbody></table></div><div class="value"><span>Nombre de tronçons</span><strong>'+rows.length+'</strong></div><div class="value"><span>Coordonnées finales</span><strong>X = '+fmt(x)+' m ; Y = '+fmt(y)+' m</strong></div><div class="actions"><button class="secondary" onclick="exportCheminement()">Exporter CSV</button></div></div>';
+ window._cheminRows=rows;
+ }catch(e){$('cresult').innerHTML='<div class="result show"><div class="error">'+e.message+'</div></div>'}}
+function exportCheminement(){const rows=window._cheminRows||[];if(!rows.length)return;const csv='Point;Distance_m;Gisement_deg;DeltaX_m;DeltaY_m;X_m;Y_m\n'+rows.map(q=>[q.name,q.d,q.g,q.dx,q.dy,q.x,q.y].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_cheminement.csv';a.click();URL.revokeObjectURL(a.href)}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+function clearCheminement(){$('cresult').innerHTML='';$('cheminData').value=''}
+function calculCheminement(){try{
+ const x0=num('cx'),y0=num('cy'),raw=$('cheminData').value.trim();
+ if(!raw)throw Error('Saisis au moins un tronçon.');
+ let x=x0,y=y0;const rows=[];
+ raw.split(/\n+/).forEach((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<3)throw Error('Ligne '+(i+1)+' : indique Nom, distance et gisement.');const name=p[0],d=Number(p[1]),g=Number(p[2]);if(!Number.isFinite(d)||d<0||!Number.isFinite(g))throw Error('Ligne '+(i+1)+' : distance ou gisement invalide.');const r=norm(g)*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r);x+=dx;y+=dy;rows.push({name,d,g:norm(g),dx,dy,x,y});});
+ $('cresult').innerHTML='<div class="result show"><h3>Coordonnées successives</h3><div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>Distance</th><th>Gisement</th><th>ΔX</th><th>ΔY</th><th>X</th><th>Y</th></tr></thead><tbody>'+rows.map(q=>`<tr><td>${q.name}</td><td>${fmt(q.d)}</td><td>${fmt(q.g)}°</td><td>${fmt(q.dx)}</td><td>${fmt(q.dy)}</td><td>${fmt(q.x)}</td><td>${fmt(q.y)}</td></tr>`).join('')+'</tbody></table></div><div class="value"><span>Nombre de tronçons</span><strong>'+rows.length+'</strong></div><div class="value"><span>Coordonnées finales</span><strong>X = '+fmt(x)+' m ; Y = '+fmt(y)+' m</strong></div><div class="actions"><button class="secondary" onclick="exportCheminement()">Exporter CSV</button></div></div>';
+ window._cheminRows=rows;
+ }catch(e){$('cresult').innerHTML='<div class="result show"><div class="error">'+e.message+'</div></div>'}}
+function exportCheminement(){const rows=window._cheminRows||[];if(!rows.length)return;const csv='Point;Distance_m;Gisement_deg;DeltaX_m;DeltaY_m;X_m;Y_m\n'+rows.map(q=>[q.name,q.d,q.g,q.dx,q.dy,q.x,q.y].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_cheminement.csv';a.click();URL.revokeObjectURL(a.href)}
+
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
 </script>
 <script>
 if ("serviceWorker" in navigator) {
