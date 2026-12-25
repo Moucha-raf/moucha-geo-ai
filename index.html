@@ -4,33 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12334a">
-<meta name="description" content="MOUCHA GEO AI — outils de calcul topographique">
+<meta name="description" content="MOUCHA GEO AI — outils gratuits de calcul topographique">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-
-<title>MOUCHA GEO AI — Calculs topographiques</title>
+<title>MOUCHA GEO AI — Version 0.4</title>
 <style>
 :root{--navy:#12334a;--blue:#176b87;--bg:#f3f6f8;--card:#fff;--ink:#172b3a;--muted:#607482;--line:#dce5ea;--green:#18794e;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:linear-gradient(120deg,#102d42,#176b87);color:#fff;padding:22px 18px}
-.wrap{max-width:1050px;margin:auto}header h1{margin:0;font-size:25px;letter-spacing:.5px}header p{margin:5px 0 0;color:#d6e8ef}
+header{background:linear-gradient(120deg,#102d42,#176b87);color:#fff;padding:22px 18px}.wrap{max-width:1050px;margin:auto}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#d6e8ef}
 main{padding:18px;max-width:1050px;margin:auto}.notice{background:#e9f4f8;border:1px solid #c8e1eb;border-radius:12px;padding:12px 14px;margin-bottom:16px;color:#23495b}
 .tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 14px;white-space:nowrap;cursor:pointer;font-weight:600}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 .panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #18364a0a}
-h2{font-size:19px;margin:0 0 5px} .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px;color:#355064}.field input,.field select{width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+h2{font-size:19px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px;color:#355064}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button.primary,button.secondary{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#eaf0f3;color:#294454}
-.result{margin-top:15px;padding:14px;background:#f0f7f4;border:1px solid #c9e6d7;border-radius:12px;display:none}.result.show{display:block}.result h3{margin:0 0 8px;font-size:15px;color:var(--green)}.value{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #d4e3da}.value:last-child{border:0}.value strong{text-align:right;overflow-wrap:anywhere}
+.result{margin-top:15px;padding:14px;background:#f0f7f4;border:1px solid #c9e6d7;border-radius:12px;display:none}.result.show{display:block}.result h3{margin:0 0 8px;font-size:15px;color:var(--green)}
+.value{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #d4e3da}.value:last-child{border:0}.value strong{text-align:right;overflow-wrap:anywhere}
 .error{color:var(--red);font-weight:600;margin-top:10px}.help{font-size:13px;color:var(--muted);margin-top:12px}
 table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--muted)}
+.smallnote{background:#fff8e8;border:1px solid #f0d9a8;color:#6d4c0b;padding:11px;border-radius:10px;margin-top:12px;font-size:13px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}header h1{font-size:21px}.card{padding:15px}main{padding:13px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Calculs topographiques • Version 0.3 — calculs topographiques</p></div></header>
+<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Outils de calcul topographique • Version 0.4</p></div></header>
 <main>
-<div class="notice"><strong>Bienvenue.</strong> Cette première version fonctionne dans le navigateur, sur Android et ordinateur. Elle effectue des calculs déterministes : l'IA sera ajoutée dans une prochaine étape.</div>
+<div class="notice"><strong>Bienvenue.</strong> MOUCHA GEO AI reste gratuit. Vérifie toujours les unités, les conventions et les résultats avant toute utilisation professionnelle.</div>
 <nav class="tabs" aria-label="Modules">
 <button class="tab active" data-tab="rayonnement">Rayonnement</button>
 <button class="tab" data-tab="distance">Distance & gisement</button>
@@ -38,77 +39,54 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <button class="tab" data-tab="points">Tableau de points</button>
 <button class="tab" data-tab="cheminement">Cheminement</button>
 </nav>
-
-<section id="rayonnement" class="panel active">
-<div class="card">
+<section id="rayonnement" class="panel active"><div class="card">
 <h2>Calcul d'un point rayonné</h2><p class="sub">À partir d'un point connu, d'un gisement et d'une distance horizontale.</p>
 <div class="grid">
-<div class="field"><label for="rx">X du point de station (m)</label><input id="rx" type="number" step="any" placeholder="ex. 500.000"></div>
-<div class="field"><label for="ry">Y du point de station (m)</label><input id="ry" type="number" step="any" placeholder="ex. 1000.000"></div>
-<div class="field"><label for="rg">Gisement (degrés décimaux)</label><input id="rg" type="number" step="any" placeholder="ex. 45.000"></div>
-<div class="field"><label for="rd">Distance horizontale (m)</label><input id="rd" type="number" min="0" step="any" placeholder="ex. 100.000"></div>
-</div>
-<div class="actions"><button class="primary" onclick="rayonnement()">Calculer les coordonnées</button><button class="secondary" onclick="clearResult('rres')">Effacer résultat</button></div>
-<div id="rres" class="result" aria-live="polite"></div>
-<p class="help">Convention utilisée : X = Est, Y = Nord ; gisement mesuré dans le sens horaire depuis le Nord. ΔX = D × sin(G) et ΔY = D × cos(G).</p>
-</div>
-</section>
-
-<section id="distance" class="panel">
-<div class="card">
-<h2>Distance et gisement entre deux points</h2><p class="sub">Saisis les coordonnées de deux points dans le même système de référence.</p>
+<div class="field"><label for="rx">X du point de station (m)</label><input id="rx" type="number" step="any"></div>
+<div class="field"><label for="ry">Y du point de station (m)</label><input id="ry" type="number" step="any"></div>
+<div class="field"><label for="rg">Gisement (degrés décimaux)</label><input id="rg" type="number" step="any"></div>
+<div class="field"><label for="rd">Distance horizontale (m)</label><input id="rd" type="number" min="0" step="any"></div>
+</div><div class="actions"><button class="primary" onclick="rayonnement()">Calculer les coordonnées</button><button class="secondary" onclick="clearResult('rres')">Effacer</button></div><div id="rres" class="result"></div>
+<p class="help">Convention : X = Est, Y = Nord ; gisement horaire depuis le Nord. ΔX = D × sin(G), ΔY = D × cos(G).</p>
+</div></section>
+<section id="distance" class="panel"><div class="card">
+<h2>Distance et gisement entre deux points</h2><p class="sub">Saisis les coordonnées de deux points.</p>
 <div class="grid">
-<div class="field"><label for="x1">X du point A (m)</label><input id="x1" type="number" step="any"></div>
-<div class="field"><label for="y1">Y du point A (m)</label><input id="y1" type="number" step="any"></div>
-<div class="field"><label for="x2">X du point B (m)</label><input id="x2" type="number" step="any"></div>
-<div class="field"><label for="y2">Y du point B (m)</label><input id="y2" type="number" step="any"></div>
-</div>
-<div class="actions"><button class="primary" onclick="distanceGisement()">Calculer</button><button class="secondary" onclick="clearResult('dres')">Effacer résultat</button></div>
-<div id="dres" class="result" aria-live="polite"></div>
-<p class="help">Le gisement A→B est ramené entre 0° et 360°. La distance calculée est une distance plane horizontale.</p>
-</div>
-</section>
-
-<section id="surface" class="panel">
-<div class="card">
-<h2>Superficie d'un polygone</h2><p class="sub">Entre les sommets dans l'ordre du contour (horaire ou antihoraire). Le premier point n'a pas besoin d'être répété à la fin.</p>
-<div class="field"><label for="coords">Coordonnées X,Y — une paire par ligne, séparées par une virgule ou un espace</label>
-<textarea id="coords" rows="7" style="width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:14px ui-monospace,monospace" placeholder="500, 1000&#10;600, 1000&#10;600, 1050&#10;500, 1050"></textarea></div>
-<div class="actions"><button class="primary" onclick="surface()">Calculer la superficie</button><button class="secondary" onclick="clearResult('sres')">Effacer résultat</button></div>
-<div id="sres" class="result" aria-live="polite"></div>
-<p class="help">Méthode : formule de Gauss (ou formule du « lacet »). Le résultat est une superficie plane dans l'unité au carré des coordonnées, généralement m² si les coordonnées sont en mètres.</p>
-</div>
-</section>
-
-<section id="points" class="panel">
-<div class="card">
-<h2>Tableau de points et export CSV</h2><p class="sub">Colle ou saisis les points au format : Nom, X, Y, Z. Utilise le point comme séparateur décimal.</p>
-<div class="field"><label for="pointdata">Données des points</label><textarea id="pointdata" rows="7" style="width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:14px ui-monospace,monospace" placeholder="P1,500.000,1000.000,125.400&#10;P2,600.000,1000.000,126.100"></textarea></div>
-<div class="actions"><button class="primary" onclick="previewPoints()">Afficher le tableau</button><button class="secondary" onclick="exportCSV()">Exporter CSV</button></div>
-<div id="ptable"></div><div id="pres" class="result"></div>
-</div>
-</section>
-
-<section id="cheminement" class="panel">
-<div class="card">
-<h2>Calcul d'un cheminement par gisements et distances</h2>
-<p class="sub">Saisis les coordonnées du point de départ, puis une distance horizontale et un gisement pour chaque tronçon.</p>
+<div class="field"><label for="x1">X du point A (m)</label><input id="x1" type="number" step="any"></div><div class="field"><label for="y1">Y du point A (m)</label><input id="y1" type="number" step="any"></div>
+<div class="field"><label for="x2">X du point B (m)</label><input id="x2" type="number" step="any"></div><div class="field"><label for="y2">Y du point B (m)</label><input id="y2" type="number" step="any"></div>
+</div><div class="actions"><button class="primary" onclick="distanceGisement()">Calculer</button><button class="secondary" onclick="clearResult('dres')">Effacer</button></div><div id="dres" class="result"></div>
+</div></section>
+<section id="surface" class="panel"><div class="card">
+<h2>Superficie d'un polygone</h2><p class="sub">Entre les sommets dans l'ordre du contour, un par ligne : X, Y.</p>
+<div class="field"><label for="coords">Coordonnées X,Y</label><textarea id="coords" rows="7" placeholder="500, 1000&#10;600, 1000&#10;600, 1050&#10;500, 1050"></textarea></div>
+<div class="actions"><button class="primary" onclick="surface()">Calculer la superficie</button><button class="secondary" onclick="clearResult('sres')">Effacer</button></div><div id="sres" class="result"></div>
+<p class="help">Méthode : formule de Gauss (lacet). Coordonnées en mètres = résultat en m².</p>
+</div></section>
+<section id="points" class="panel"><div class="card">
+<h2>Tableau de points et export CSV</h2><p class="sub">Format : Nom, X, Y, Z — une ligne par point.</p>
+<div class="field"><label for="pointdata">Données des points</label><textarea id="pointdata" rows="7" placeholder="P1,500.000,1000.000,125.400&#10;P2,600.000,1000.000,126.100"></textarea></div>
+<div class="actions"><button class="primary" onclick="previewPoints()">Afficher le tableau</button><button class="secondary" onclick="exportCSV()">Exporter CSV</button></div><div id="ptable"></div><div id="pres" class="result"></div>
+</div></section>
+<section id="cheminement" class="panel"><div class="card">
+<h2>Calcul des cheminements topographiques</h2><p class="sub">Choisis le type, puis saisis les distances et gisements des tronçons.</p>
 <div class="grid">
+<div class="field"><label for="ctype">Type de cheminement</label><select id="ctype" onchange="updateType()">
+<option value="ouvert">Ouvert non encadré</option><option value="encadre">Ouvert encadré</option><option value="ferme">Fermé</option><option value="cotes">À côtés faux</option><option value="sommets">À sommets faux</option>
+</select></div>
+<div class="field"><label for="cprecision">Nombre de décimales</label><select id="cprecision"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></div>
 <div class="field"><label for="cx">X du point de départ (m)</label><input id="cx" type="number" step="any" placeholder="500.000"></div>
 <div class="field"><label for="cy">Y du point de départ (m)</label><input id="cy" type="number" step="any" placeholder="1000.000"></div>
+<div class="field endfield"><label for="ex">X du point d'arrivée connu (m)</label><input id="ex" type="number" step="any" placeholder="À renseigner selon le type"></div>
+<div class="field endfield"><label for="ey">Y du point d'arrivée connu (m)</label><input id="ey" type="number" step="any" placeholder="À renseigner selon le type"></div>
 </div>
-<div class="field" style="margin-top:12px"><label for="cheminData">Tronçons — Nom du point, distance (m), gisement (° décimaux), une ligne par tronçon</label>
-<textarea id="cheminData" rows="7" style="width:100%;padding:12px;border:1px solid #cbd8df;border-radius:10px;font:14px ui-monospace,monospace" placeholder="P1,100,45
-P2,80,120
-P3,65,230"></textarea></div>
-<div class="actions"><button class="primary" onclick="calculCheminement()">Calculer le cheminement</button><button class="secondary" onclick="clearCheminement()">Effacer</button></div>
+<div class="field" style="margin-top:12px"><label for="cheminData">Tronçons — Nom du point, distance (m), gisement (° décimaux), une ligne par tronçon</label><textarea id="cheminData" rows="7" placeholder="P1,100,45&#10;P2,80,120&#10;P3,65,230"></textarea></div>
+<div class="actions"><button class="primary" onclick="calculCheminement()">Calculer</button><button class="secondary" onclick="clearCheminement()">Effacer</button></div>
 <div id="cresult"></div>
-<p class="help">Convention : X = Est, Y = Nord ; gisement compté dans le sens horaire depuis le Nord. ΔX = D × sin(G), ΔY = D × cos(G). Ce module calcule les coordonnées successives sans compensation d'erreurs de fermeture.</p>
-</div>
-</section>
-
+<div class="smallnote" id="typeNote">Le cheminement ouvert non encadré calcule les coordonnées successives, sans contrôle de fermeture.</div>
+<p class="help">Convention : X = Est, Y = Nord ; gisement horaire depuis le Nord. ΔX = D × sin(G), ΔY = D × cos(G).</p>
+</div></section>
 </main>
-<footer>MOUCHA GEO AI • Prototype local — vérifie toujours les résultats et les unités avant une utilisation professionnelle.</footer>
+<footer>MOUCHA GEO AI • Version 0.4 — prototype pédagogique. Les calculs doivent être contrôlés avant usage professionnel.</footer>
 <script>
 const $=id=>document.getElementById(id);
 const num=id=>{const v=$(id).value.trim();if(v==="")throw Error("Remplis tous les champs requis.");const n=Number(v);if(!Number.isFinite(n))throw Error("Une valeur numérique est invalide.");return n};
@@ -117,42 +95,33 @@ function show(id,title,rows){const el=$(id);el.innerHTML='<h3>'+title+'</h3>'+ro
 function clearResult(id){$(id).classList.remove('show');$(id).innerHTML=''}
 function error(id,e){const el=$(id);el.innerHTML='<div class="error">'+e.message+'</div>';el.classList.add('show')}
 function norm(a){return ((a%360)+360)%360}
-function rayonnement(){try{const x=num('rx'),y=num('ry'),g=num('rg'),d=num('rd');if(d<0)throw Error("La distance ne peut pas être négative.");const r=g*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r),xx=x+dx,yy=y+dy;show('rres','Résultat du point rayonné',[['ΔX',fmt(dx)+' m'],['ΔY',fmt(dy)+' m'],['X du nouveau point',fmt(xx)+' m'],['Y du nouveau point',fmt(yy)+' m']])}catch(e){error('rres',e)}}
-function distanceGisement(){try{const x1=num('x1'),y1=num('y1'),x2=num('x2'),y2=num('y2'),dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d===0)throw Error("Les deux points sont confondus : gisement indéterminé.");const g=norm(Math.atan2(dx,dy)*180/Math.PI);show('dres','Résultat A → B',[['ΔX',fmt(dx)+' m'],['ΔY',fmt(dy)+' m'],['Distance',fmt(d)+' m'],['Gisement',fmt(g)+'°']])}catch(e){error('dres',e)}}
+function rayonnement(){try{const x=num('rx'),y=num('ry'),g=num('rg'),d=num('rd');if(d<0)throw Error("La distance ne peut pas être négative.");const r=g*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r);show('rres','Résultat du point rayonné',[['ΔX',fmt(dx)+' m'],['ΔY',fmt(dy)+' m'],['X nouveau point',fmt(x+dx)+' m'],['Y nouveau point',fmt(y+dy)+' m']])}catch(e){error('rres',e)}}
+function distanceGisement(){try{const x1=num('x1'),y1=num('y1'),x2=num('x2'),y2=num('y2'),dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d===0)throw Error("Les deux points sont confondus : gisement indéterminé.");show('dres','Résultat A → B',[['ΔX',fmt(dx)+' m'],['ΔY',fmt(dy)+' m'],['Distance',fmt(d)+' m'],['Gisement',fmt(norm(Math.atan2(dx,dy)*180/Math.PI))+'°']])}catch(e){error('dres',e)}}
 function parseLines(text){return text.trim().split(/\n+/).map((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<2)throw Error('Ligne '+(i+1)+' : indique X et Y.');const x=Number(p[0]),y=Number(p[1]);if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('Ligne '+(i+1)+' : coordonnées invalides.');return [x,y]})}
-function surface(){try{const pts=parseLines($('coords').value);if(pts.length<3)throw Error("Il faut au moins trois sommets.");let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a[0]*b[1]-b[0]*a[1]}const area=Math.abs(s)/2;show('sres','Résultat de la superficie',[['Nombre de sommets',String(pts.length)],['Superficie',fmt(area)+' m²'],['Superficie en hectares',fmt(area/10000)+' ha'],['Périmètre',fmt(pts.reduce((p,a,i)=>p+Math.hypot(pts[(i+1)%pts.length][0]-a[0],pts[(i+1)%pts.length][1]-a[1],0),0))+' m']])}catch(e){error('sres',e)}}
+function surface(){try{const pts=parseLines($('coords').value);if(pts.length<3)throw Error("Il faut au moins trois sommets.");let s=0,per=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a[0]*b[1]-b[0]*a[1];per+=Math.hypot(b[0]-a[0],b[1]-a[1])}const area=Math.abs(s)/2;show('sres','Résultat de la superficie',[['Nombre de sommets',pts.length],['Superficie',fmt(area)+' m²'],['Superficie',fmt(area/10000)+' ha'],['Périmètre',fmt(per)+' m']])}catch(e){error('sres',e)}}
 function getPoints(){return $('pointdata').value.trim().split(/\n+/).filter(Boolean).map((line,i)=>{const p=line.trim().split(/[;,\s]+/);if(p.length<3)throw Error('Ligne '+(i+1)+' : format attendu Nom, X, Y, Z.');const [name,x,y,z='']=p;const vals=[x,y,z].map(v=>v===''?null:Number(v));if(vals.slice(0,2).some(v=>!Number.isFinite(v))||(z!==''&&!Number.isFinite(vals[2])))throw Error('Ligne '+(i+1)+' : coordonnées invalides.');return {name,x:vals[0],y:vals[1],z:vals[2]}})}
-function previewPoints(){try{const ps=getPoints();$('ptable').innerHTML='<table><thead><tr><th>Point</th><th>X (m)</th><th>Y (m)</th><th>Z (m)</th></tr></thead><tbody>'+ps.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${p.z===null?'—':fmt(p.z)}</td></tr>`).join('')+'</tbody></table>';show('pres','Contrôle du tableau',[['Nombre de points',String(ps.length)],['Statut','Données chargées']])}catch(e){error('pres',e)}}
-function exportCSV(){try{const ps=getPoints();const csv='Point;X;Y;Z\n'+ps.map(p=>[p.name,p.x,p.y,p.z??''].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_points.csv';a.click();URL.revokeObjectURL(a.href)}catch(e){error('pres',e)}}
-
+function previewPoints(){try{const ps=getPoints();$('ptable').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>X (m)</th><th>Y (m)</th><th>Z (m)</th></tr></thead><tbody>'+ps.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${p.z===null?'—':fmt(p.z)}</td></tr>`).join('')+'</tbody></table></div>';show('pres','Contrôle du tableau',[['Nombre de points',ps.length],['Statut','Données chargées']])}catch(e){error('pres',e)}}
+function downloadCSV(filename,csv){const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportCSV(){try{const ps=getPoints();downloadCSV('moucha_geo_ai_points.csv','Point;X;Y;Z\n'+ps.map(p=>[p.name,p.x,p.y,p.z??''].join(';')).join('\n'))}catch(e){error('pres',e)}}
+function updateType(){const t=$('ctype').value, end=['encadre','ferme'].includes(t);document.querySelectorAll('.endfield').forEach(el=>el.style.display=end?'block':'none');const notes={ouvert:'Ouvert non encadré : coordonnées successives uniquement ; aucun contrôle de fermeture possible sans point d’arrivée connu.',encadre:'Ouvert encadré : le point d’arrivée connu permet de calculer l’écart de fermeture en coordonnées.',ferme:'Fermé : le point d’arrivée théorique est le point de départ ; l’écart de fermeture est calculé.',cotes:'À côtés faux : calcul provisoire des coordonnées des tronçons. La méthode spécifique de construction des côtés faux doit être confirmée avant d’ajouter une compensation dédiée.',sommets:'À sommets faux : calcul provisoire des coordonnées des tronçons. La méthode spécifique de construction des sommets faux doit être confirmée avant d’ajouter une compensation dédiée.'};$('typeNote').textContent=notes[t]}
 function clearCheminement(){$('cresult').innerHTML='';$('cheminData').value=''}
 function calculCheminement(){try{
- const x0=num('cx'),y0=num('cy'),raw=$('cheminData').value.trim();
+ const x0=num('cx'),y0=num('cy'),raw=$('cheminData').value.trim(),type=$('ctype').value,prec=Number($('cprecision').value);
  if(!raw)throw Error('Saisis au moins un tronçon.');
- let x=x0,y=y0;const rows=[];
- raw.split(/\n+/).forEach((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<3)throw Error('Ligne '+(i+1)+' : indique Nom, distance et gisement.');const name=p[0],d=Number(p[1]),g=Number(p[2]);if(!Number.isFinite(d)||d<0||!Number.isFinite(g))throw Error('Ligne '+(i+1)+' : distance ou gisement invalide.');const r=norm(g)*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r);x+=dx;y+=dy;rows.push({name,d,g:norm(g),dx,dy,x,y});});
- $('cresult').innerHTML='<div class="result show"><h3>Coordonnées successives</h3><div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>Distance</th><th>Gisement</th><th>ΔX</th><th>ΔY</th><th>X</th><th>Y</th></tr></thead><tbody>'+rows.map(q=>`<tr><td>${q.name}</td><td>${fmt(q.d)}</td><td>${fmt(q.g)}°</td><td>${fmt(q.dx)}</td><td>${fmt(q.dy)}</td><td>${fmt(q.x)}</td><td>${fmt(q.y)}</td></tr>`).join('')+'</tbody></table></div><div class="value"><span>Nombre de tronçons</span><strong>'+rows.length+'</strong></div><div class="value"><span>Coordonnées finales</span><strong>X = '+fmt(x)+' m ; Y = '+fmt(y)+' m</strong></div><div class="actions"><button class="secondary" onclick="exportCheminement()">Exporter CSV</button></div></div>';
- window._cheminRows=rows;
+ const rows=[];let x=x0,y=y0;
+ raw.split(/\n+/).forEach((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<3)throw Error('Ligne '+(i+1)+' : indique Nom, distance et gisement.');const name=p[0],d=Number(p[1]),g=Number(p[2]);if(!Number.isFinite(d)||d<=0||!Number.isFinite(g))throw Error('Ligne '+(i+1)+' : distance positive et gisement valide requis.');const r=norm(g)*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r);x+=dx;y+=dy;rows.push({name,d,g:norm(g),dx,dy,x,y})});
+ let closure=null,adjusted=null;
+ if(type==='encadre'||type==='ferme'){const xe=type==='ferme'?x0:num('ex'),ye=type==='ferme'?y0:num('ey'),fx=xe-x,fy=ye-y,linear=Math.hypot(fx,fy),total=rows.reduce((s,q)=>s+q.d,0);closure={xe,ye,fx,fy,linear,total,ratio:linear===0?'Fermeture parfaite':(total/linear).toFixed(0)+' (1:'+ (total/linear).toFixed(0)+')'};
+ let cum=0,ax=x0,ay=y0;adjusted=rows.map(q=>{cum+=q.d;const cx=linear===0?0:fx*cum/total,cy=linear===0?0:fy*cum/total;ax=q.x+cx;ay=q.y+cy;return {...q,corX:cx,corY:cy,adjX:ax,adjY:ay}})}
+ let table='<div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>D (m)</th><th>G (°)</th><th>ΔX</th><th>ΔY</th><th>X brut</th><th>Y brut</th></tr></thead><tbody>'+rows.map(q=>`<tr><td>${q.name}</td><td>${q.d.toFixed(prec)}</td><td>${q.g.toFixed(prec)}</td><td>${q.dx.toFixed(prec)}</td><td>${q.dy.toFixed(prec)}</td><td>${q.x.toFixed(prec)}</td><td>${q.y.toFixed(prec)}</td></tr>`).join('')+'</tbody></table></div>';
+ let extra='';
+ if(closure){extra=`<h3>Contrôle de fermeture</h3><div class="value"><span>Écart en X</span><strong>${closure.fx.toFixed(prec)} m</strong></div><div class="value"><span>Écart en Y</span><strong>${closure.fy.toFixed(prec)} m</strong></div><div class="value"><span>Erreur linéaire</span><strong>${closure.linear.toFixed(prec)} m</strong></div><div class="value"><span>Longueur totale</span><strong>${closure.total.toFixed(prec)} m</strong></div><div class="value"><span>Précision relative indicative</span><strong>${closure.ratio}</strong></div><h3>Coordonnées compensées — règle de Bowditch</h3><div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>Correction X</th><th>Correction Y</th><th>X compensé</th><th>Y compensé</th></tr></thead><tbody>${adjusted.map(q=>`<tr><td>${q.name}</td><td>${q.corX.toFixed(prec)}</td><td>${q.corY.toFixed(prec)}</td><td>${q.adjX.toFixed(prec)}</td><td>${q.adjY.toFixed(prec)}</td></tr>`).join('')}</tbody></table></div><p class="help">Compensation planimétrique répartie proportionnellement aux longueurs. Elle ne remplace pas un contrôle ni une compensation angulaire.</p>`}
+ $('cresult').innerHTML=`<div class="result show"><h3>Résultats du cheminement</h3><div class="value"><span>Type</span><strong>${$('ctype').selectedOptions[0].text}</strong></div><div class="value"><span>Nombre de tronçons</span><strong>${rows.length}</strong></div><div class="value"><span>Coordonnées finales brutes</span><strong>X = ${x.toFixed(prec)} m ; Y = ${y.toFixed(prec)} m</strong></div>${table}${extra}<div class="actions"><button class="secondary" onclick="exportCheminement()">Exporter les coordonnées CSV</button></div></div>`;
+ window._cheminRows=rows;window._cheminAdjusted=adjusted;
  }catch(e){$('cresult').innerHTML='<div class="result show"><div class="error">'+e.message+'</div></div>'}}
-function exportCheminement(){const rows=window._cheminRows||[];if(!rows.length)return;const csv='Point;Distance_m;Gisement_deg;DeltaX_m;DeltaY_m;X_m;Y_m\n'+rows.map(q=>[q.name,q.d,q.g,q.dx,q.dy,q.x,q.y].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_cheminement.csv';a.click();URL.revokeObjectURL(a.href)}
-
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
-function clearCheminement(){$('cresult').innerHTML='';$('cheminData').value=''}
-function calculCheminement(){try{
- const x0=num('cx'),y0=num('cy'),raw=$('cheminData').value.trim();
- if(!raw)throw Error('Saisis au moins un tronçon.');
- let x=x0,y=y0;const rows=[];
- raw.split(/\n+/).forEach((line,i)=>{const p=line.trim().split(/[;,\s]+/).filter(Boolean);if(p.length<3)throw Error('Ligne '+(i+1)+' : indique Nom, distance et gisement.');const name=p[0],d=Number(p[1]),g=Number(p[2]);if(!Number.isFinite(d)||d<0||!Number.isFinite(g))throw Error('Ligne '+(i+1)+' : distance ou gisement invalide.');const r=norm(g)*Math.PI/180,dx=d*Math.sin(r),dy=d*Math.cos(r);x+=dx;y+=dy;rows.push({name,d,g:norm(g),dx,dy,x,y});});
- $('cresult').innerHTML='<div class="result show"><h3>Coordonnées successives</h3><div style="overflow-x:auto"><table><thead><tr><th>Point</th><th>Distance</th><th>Gisement</th><th>ΔX</th><th>ΔY</th><th>X</th><th>Y</th></tr></thead><tbody>'+rows.map(q=>`<tr><td>${q.name}</td><td>${fmt(q.d)}</td><td>${fmt(q.g)}°</td><td>${fmt(q.dx)}</td><td>${fmt(q.dy)}</td><td>${fmt(q.x)}</td><td>${fmt(q.y)}</td></tr>`).join('')+'</tbody></table></div><div class="value"><span>Nombre de tronçons</span><strong>'+rows.length+'</strong></div><div class="value"><span>Coordonnées finales</span><strong>X = '+fmt(x)+' m ; Y = '+fmt(y)+' m</strong></div><div class="actions"><button class="secondary" onclick="exportCheminement()">Exporter CSV</button></div></div>';
- window._cheminRows=rows;
- }catch(e){$('cresult').innerHTML='<div class="result show"><div class="error">'+e.message+'</div></div>'}}
-function exportCheminement(){const rows=window._cheminRows||[];if(!rows.length)return;const csv='Point;Distance_m;Gisement_deg;DeltaX_m;DeltaY_m;X_m;Y_m\n'+rows.map(q=>[q.name,q.d,q.g,q.dx,q.dy,q.x,q.y].join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moucha_geo_ai_cheminement.csv';a.click();URL.revokeObjectURL(a.href)}
-
-document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
+function exportCheminement(){const rows=window._cheminRows||[];if(!rows.length)return;let csv='Point;Distance_m;Gisement_deg;DeltaX_m;DeltaY_m;X_brut;Y_brut\n'+rows.map(q=>[q.name,q.d,q.g,q.dx,q.dy,q.x,q.y].join(';')).join('\n');const adj=window._cheminAdjusted;if(adj){csv+='\n\nPoint;CorrectionX;CorrectionY;X_compense;Y_compense\n'+adj.map(q=>[q.name,q.corX,q.corY,q.adjX,q.adjY].join(';')).join('\n')}downloadCSV('moucha_geo_ai_cheminement.csv',csv)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+updateType();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>
