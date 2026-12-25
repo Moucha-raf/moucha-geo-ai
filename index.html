@@ -7,7 +7,7 @@
 <meta name="description" content="MOUCHA GEO AI — outils gratuits de calcul topographique">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>MOUCHA GEO AI — Version 0.4</title>
+<title>MOUCHA GEO AI — Version 0.6</title>
 <style>
 :root{--navy:#12334a;--blue:#176b87;--bg:#f3f6f8;--card:#fff;--ink:#172b3a;--muted:#607482;--line:#dce5ea;--green:#18794e;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Outils de calcul topographique • Version 0.4</p></div></header>
+<header><div class="wrap"><h1>MOUCHA GEO AI</h1><p>Outils de calcul topographique • Version 0.6</p></div></header>
 <main>
 <div class="notice"><strong>Bienvenue.</strong> MOUCHA GEO AI reste gratuit. Vérifie toujours les unités, les conventions et les résultats avant toute utilisation professionnelle.</div>
 <nav class="tabs" aria-label="Modules">
@@ -84,9 +84,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div id="cresult"></div>
 <div class="smallnote" id="typeNote">Le cheminement ouvert non encadré calcule les coordonnées successives, sans contrôle de fermeture.</div>
 <p class="help">Convention : X = Est, Y = Nord ; gisement horaire depuis le Nord. ΔX = D × sin(G), ΔY = D × cos(G).</p>
-</div></section>
+</div>
+<div class="card" style="margin-top:16px">
+<h2>Cheminement par angles observés — nouveau</h2>
+<p class="sub">Saisis le gisement du premier côté, puis les angles mesurés à chaque sommet et les distances des côtés suivants.</p>
+<div class="grid">
+ <div class="field"><label for="angMode">Sens de mesure</label><select id="angMode"><option value="droite">Angles à droite</option><option value="gauche">Angles à gauche</option></select></div>
+ <div class="field"><label for="angUnit">Unité des angles</label><select id="angUnit"><option value="deg">Degrés décimaux</option><option value="gon">Grades (gon)</option><option value="dms">Degrés / minutes / secondes</option></select></div>
+ <div class="field"><label for="angG0">Gisement initial (degrés décimaux)</label><input id="angG0" type="number" step="any" placeholder="Ex. 45.0000"></div>
+ <div class="field"><label for="angX0">X du point de départ (m)</label><input id="angX0" type="number" step="any" placeholder="500"></div>
+ <div class="field"><label for="angY0">Y du point de départ (m)</label><input id="angY0" type="number" step="any" placeholder="1000"></div>
+</div>
+<div class="grid" style="margin-top:12px">
+ <div class="field"><label for="angAdjust">Compensation planimétrique</label><select id="angAdjust"><option value="none">Aucune (cheminement ouvert)</option><option value="bowditch">Bowditch — proportionnelle aux longueurs</option><option value="projection">Projections — méthode du transit</option></select></div>
+ <div class="field"><label for="angEndX">X du point d’arrivée connu (m)</label><input id="angEndX" type="number" step="any" placeholder="Coordonnée X connue"></div>
+ <div class="field"><label for="angEndY">Y du point d’arrivée connu (m)</label><input id="angEndY" type="number" step="any" placeholder="Coordonnée Y connue"></div>
+</div>
+<p class="help">Pour Bowditch ou la méthode du transit, indique les coordonnées du point d’arrivée connu. La compensation corrige les écarts de coordonnées (ΔX, ΔY), pas les angles observés. Elle ne remplace pas une compensation angulaire préalable lorsqu’elle est nécessaire.</p>
+<div class="field" style="margin-top:12px">
+<label for="angRows">Stations / angles / distances — une ligne par sommet après le départ</label>
+<textarea id="angRows" rows="6" placeholder="Sommet;angle;distance&#10;S1;90;100&#10;S2;90;100&#10;S3;90;100"></textarea>
+</div>
+<p class="help">Format selon l'unité choisie : degrés décimaux (90 ou 90.25), grades (100), ou DMS sous la forme 90 00 00. Séparateurs de colonnes : point-virgule ou virgule. Pour DMS, sépare les trois composantes par des espaces et les colonnes par des points-virgules.</p>
+<div class="actions"><button class="primary" onclick="calcAnglesCheminement()">Calculer les gisements et coordonnées</button><button class="secondary" onclick="clearAngleTraverse()">Effacer</button></div>
+<div id="angResult"></div>
+<div class="smallnote">Convention utilisée : X = Est, Y = Nord ; gisement horaire depuis le Nord. À chaque sommet, l'angle est mesuré depuis la direction de visée arrière vers la direction avant. À droite : gisement suivant = gisement arrière + angle ; à gauche : gisement arrière − angle. Vérifie que cette convention correspond à ton cours et à tes observations de terrain.</div>
+</div>
+</section>
 </main>
-<footer>MOUCHA GEO AI • Version 0.4 — prototype pédagogique. Les calculs doivent être contrôlés avant usage professionnel.</footer>
+<footer>MOUCHA GEO AI • Version 0.6 — prototype pédagogique. Les calculs doivent être contrôlés avant usage professionnel.</footer>
 <script>
 const $=id=>document.getElementById(id);
 const num=id=>{const v=$(id).value.trim();if(v==="")throw Error("Remplis tous les champs requis.");const n=Number(v);if(!Number.isFinite(n))throw Error("Une valeur numérique est invalide.");return n};
@@ -120,6 +146,67 @@ function calculCheminement(){try{
  window._cheminRows=rows;window._cheminAdjusted=adjusted;
  }catch(e){$('cresult').innerHTML='<div class="result show"><div class="error">'+e.message+'</div></div>'}}
 function exportCheminement(){const rows=window._cheminRows||[];if(!rows.length)return;let csv='Point;Distance_m;Gisement_deg;DeltaX_m;DeltaY_m;X_brut;Y_brut\n'+rows.map(q=>[q.name,q.d,q.g,q.dx,q.dy,q.x,q.y].join(';')).join('\n');const adj=window._cheminAdjusted;if(adj){csv+='\n\nPoint;CorrectionX;CorrectionY;X_compense;Y_compense\n'+adj.map(q=>[q.name,q.corX,q.corY,q.adjX,q.adjY].join(';')).join('\n')}downloadCSV('moucha_geo_ai_cheminement.csv',csv)}
+
+function clearAngleTraverse(){$('angResult').innerHTML='';}
+function angleToDegrees(parts,unit,lineNo){
+ if(unit==='deg'){const v=Number(parts[0]);if(!Number.isFinite(v)||v<0||v>=360)throw Error('Ligne '+lineNo+' : angle en degrés invalide (0 à moins de 360).');return v;}
+ if(unit==='gon'){const v=Number(parts[0]);if(!Number.isFinite(v)||v<0||v>=400)throw Error('Ligne '+lineNo+' : angle en grades invalide (0 à moins de 400).');return v*0.9;}
+ const d=Number(parts[0]),m=Number(parts[1]),s=Number(parts[2]);
+ if(parts.length!==3||![d,m,s].every(Number.isFinite)||d<0||d>=360||m<0||m>=60||s<0||s>=60)throw Error('Ligne '+lineNo+' : DMS attendu sous la forme degrés minutes secondes, avec minutes et secondes entre 0 et 59.');
+ return d+m/60+s/3600;
+}
+function calcAnglesCheminement(){try{
+ const g0=num('angG0'),x0=num('angX0'),y0=num('angY0'),unit=$('angUnit').value,mode=$('angMode').value;
+ const raw=$('angRows').value.trim();if(!raw)throw Error('Saisis au moins une ligne de sommet.');
+ let g=norm(g0),x=x0,y=y0;const out=[];
+ const lines=raw.split(/\n+/);
+ lines.forEach((line,i)=>{
+  let name,angParts,dist;
+  if(unit==='dms'){
+   const p=line.trim().split(/[;,]/).map(v=>v.trim());
+   if(p.length!==5)throw Error('Ligne '+(i+1)+' : pour DMS, utilise Nom;degrés;minutes;secondes;distance.');
+   name=p[0];angParts=p.slice(1,4);dist=Number(p[4]);
+  }else{
+   const p=line.trim().split(/[;,]/).map(v=>v.trim());
+   if(p.length!==3)throw Error('Ligne '+(i+1)+' : utilise Nom;angle;distance.');
+   name=p[0];angParts=[p[1]];dist=Number(p[2]);
+  }
+  const a=angleToDegrees(angParts,unit,i+1);
+  if(!Number.isFinite(dist)||dist<=0)throw Error('Ligne '+(i+1)+' : distance positive requise.');
+  const back=norm(g+180);
+  g=norm(back+(mode==='droite'?a:-a));
+  const r=g*Math.PI/180,dx=dist*Math.sin(r),dy=dist*Math.cos(r);x+=dx;y+=dy;
+  out.push({name,angle:a,d:dist,g,dx,dy,x,y,adx:dx,ady:dy,ax:x,ay:y});
+ });
+ const method=$('angAdjust').value;
+ let fx=null,fy=null;
+ if(method!=='none'){
+   const ex=num('angEndX'),ey=num('angEndY');
+   fx=x-ex;fy=y-ey;
+   const sumD=out.reduce((v,q)=>v+q.d,0);
+   const sumAbsX=out.reduce((v,q)=>v+Math.abs(q.dx),0);
+   const sumAbsY=out.reduce((v,q)=>v+Math.abs(q.dy),0);
+   if(method==='projection'&&(sumAbsX===0||sumAbsY===0))throw Error('Méthode du transit impossible : somme des projections nulle sur X ou Y.');
+   let cx=x0,cy=y0;
+   out.forEach(q=>{
+     const wx=method==='bowditch'?q.d/sumD:Math.abs(q.dx)/sumAbsX;
+     const wy=method==='bowditch'?q.d/sumD:Math.abs(q.dy)/sumAbsY;
+     q.adx=q.dx-fx*wx;q.ady=q.dy-fy*wy;
+     cx+=q.adx;cy+=q.ady;q.ax=cx;q.ay=cy;
+   });
+ }
+ const p=Number($('cprecision').value||4);
+ const rows=out.map(q=>`<tr><td>${q.name}</td><td>${q.angle.toFixed(p)}</td><td>${q.d.toFixed(p)}</td><td>${q.g.toFixed(p)}</td><td>${q.dx.toFixed(p)}</td><td>${q.dy.toFixed(p)}</td><td>${q.adx.toFixed(p)}</td><td>${q.ady.toFixed(p)}</td><td>${q.ax.toFixed(p)}</td><td>${q.ay.toFixed(p)}</td></tr>`).join('');
+ const table='<div style="overflow-x:auto"><table><thead><tr><th>Sommet</th><th>Angle (°)</th><th>Distance (m)</th><th>Gisement (°)</th><th>ΔX brut</th><th>ΔY brut</th><th>ΔX corrigé</th><th>ΔY corrigé</th><th>X corrigé</th><th>Y corrigé</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ let summary='<div class="value"><span>Mode</span><strong>'+ (mode==='droite'?'Angles à droite':'Angles à gauche')+'</strong></div><div class="value"><span>Gisement initial</span><strong>'+norm(g0).toFixed(p)+'°</strong></div>';
+ if(method!=='none'){
+   summary+='<div class="value"><span>Écart de fermeture X</span><strong>'+fx.toFixed(p)+' m</strong></div><div class="value"><span>Écart de fermeture Y</span><strong>'+fy.toFixed(p)+' m</strong></div><div class="value"><span>Méthode appliquée</span><strong>'+(method==='bowditch'?'Bowditch':'Transit / projections')+'</strong></div><div class="value"><span>Arrivée après compensation</span><strong>X = '+out[out.length-1].ax.toFixed(p)+' m ; Y = '+out[out.length-1].ay.toFixed(p)+' m</strong></div>';
+ }else summary+='<div class="value"><span>Coordonnées finales calculées</span><strong>X = '+x.toFixed(p)+' m ; Y = '+y.toFixed(p)+' m</strong></div>';
+ $('angResult').innerHTML='<div class="result show"><h3>Résultats du cheminement par angles</h3>'+summary+table+'<p class="help">La compensation affichée porte uniquement sur les écarts planimétriques. Contrôle séparément la fermeture angulaire et applique sa compensation avant la compensation des coordonnées lorsque le type de cheminement et les données de contrôle l’exigent.</p><div class="actions"><button class="secondary" onclick="exportAngleTraverse()">Exporter CSV</button></div></div>';
+ window._angleTraverse=out;
+ }catch(e){$('angResult').innerHTML='<div class="result show"><div class="error">'+e.message+'</div></div>'}}
+function exportAngleTraverse(){const a=window._angleTraverse||[];if(!a.length)return;const csv='Sommet;Angle_deg;Distance_m;Gisement_deg;DeltaX_brut;DeltaY_brut;DeltaX_corrige;DeltaY_corrige;X_corrige;Y_corrige\n'+a.map(q=>[q.name,q.angle,q.d,q.g,q.dx,q.dy,q.adx,q.ady,q.ax,q.ay].join(';')).join('\n');downloadCSV('moucha_geo_ai_angles_cheminement.csv',csv);}
+
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
 updateType();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
